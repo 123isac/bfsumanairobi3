@@ -45,8 +45,8 @@ const AdminCategories = () => {
       }));
 
       setCategories(merged);
-    } catch (error: any) {
-      toast.error("Failed to fetch categories: " + error.message);
+    } catch (error: unknown) {
+      toast.error("Failed to fetch categories: " + (error instanceof Error ? error.message : "Unknown error"));
     } finally {
       setLoading(false);
     }
@@ -68,8 +68,8 @@ const AdminCategories = () => {
       toast.success("Category created!");
       setNewCatName("");
       fetchCategories();
-    } catch (error: any) {
-      toast.error("Error creating category: " + error.message);
+    } catch (error: unknown) {
+      toast.error("Error creating category: " + (error instanceof Error ? error.message : "Unknown error"));
     }
   };
 
@@ -84,8 +84,8 @@ const AdminCategories = () => {
       if (error) throw error;
       toast.success("Category deleted.");
       fetchCategories();
-    } catch (error: any) {
-      toast.error("Error deleting category: " + error.message);
+    } catch (error: unknown) {
+      toast.error("Error deleting category: " + (error instanceof Error ? error.message : "Unknown error"));
     }
   };
 

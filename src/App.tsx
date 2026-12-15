@@ -119,7 +119,9 @@ const AnalyticsTracker = () => {
             session_id: sessionId,
             path: location.pathname
           });
-        } catch (e) {}
+        } catch {
+          // Ignore non-critical analytics insert errors
+        }
       };
       logVisit();
     }

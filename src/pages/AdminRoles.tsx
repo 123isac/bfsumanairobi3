@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
+
+type AppRole = Database["public"]["Enums"]["app_role"];
 import { Shield, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -17,7 +20,7 @@ interface RolePerm {
   permission_key: string;
 }
 
-const ROLES = [
+const ROLES: Array<{ id: AppRole; label: string }> = [
   { id: "shop_manager",   label: "Shop Manager" },
   { id: "warehouse",      label: "Warehouse" },
   { id: "logistics",      label: "Logistics" },
@@ -43,8 +46,8 @@ const AdminRoles = () => {
 
       setPermissions(permRes.data || []);
       setRolePerms(rolePermRes.data || []);
-    } catch (err: any) {
-      toast.error("Failed to load permission matrix: " + err.message);
+    } catch (err: unknown) {
+      toast.error("Failed to load permission matrix: " + (err instanceof Error ? err.message : "Unknown error"));
     } finally {
       setLoading(false);
     }
@@ -54,11 +57,11 @@ const AdminRoles = () => {
     fetchMatrix();
   }, []);
 
-  const hasPerm = (role: string, permKey: string) => {
+  const hasPerm = (role: AppRole, permKey: string) => {
     return rolePerms.some((rp) => rp.role === role && rp.permission_key === permKey);
   };
 
-  const togglePerm = async (role: string, permKey: string) => {
+  const togglePerm = async (role: AppRole, permKey: string) => {
     const isCurrentlyGranted = hasPerm(role, permKey);
 
     try {
@@ -67,7 +70,7 @@ const AdminRoles = () => {
         const { error } = await supabase
           .from("role_permissions")
           .delete()
-          .eq("role", role as any)
+          .eq("role", role)
           .eq("permission_key", permKey);
 
         if (error) throw error;
@@ -77,14 +80,14 @@ const AdminRoles = () => {
         // Insert into role_permissions
         const { error } = await supabase
           .from("role_permissions")
-          .insert({ role: role as any, permission_key: permKey });
+          .insert({ role, permission_key: permKey });
 
         if (error) throw error;
         setRolePerms((prev) => [...prev, { role, permission_key: permKey }]);
         toast.success(`Granted permission`);
       }
-    } catch (err: any) {
-      toast.error("Failed to update permission: " + err.message);
+    } catch (err: unknown) {
+      toast.error("Failed to update permission: " + (err instanceof Error ? err.message : "Unknown error"));
     }
   };
 

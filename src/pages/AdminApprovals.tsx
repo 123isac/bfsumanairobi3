@@ -14,7 +14,7 @@ interface ApprovalRequest {
   approved_by?: string;
   type: string;
   status: string;
-  payload?: any;
+  payload?: unknown;
   notes?: string;
   created_at: string;
   resolved_at?: string;
@@ -45,8 +45,8 @@ const AdminApprovals = () => {
 
       if (error) throw error;
       setRequests(data || []);
-    } catch (err: any) {
-      toast.error("Failed to load approval requests: " + err.message);
+    } catch (err: unknown) {
+      toast.error("Failed to load approval requests: " + (err instanceof Error ? err.message : "Unknown error"));
     } finally {
       setLoading(false);
     }
@@ -74,8 +74,8 @@ const AdminApprovals = () => {
 
       toast.success("Request approved successfully!");
       fetchRequests();
-    } catch (err: any) {
-      toast.error("Failed to approve request: " + err.message);
+    } catch (err: unknown) {
+      toast.error("Failed to approve request: " + (err instanceof Error ? err.message : "Unknown error"));
     } finally {
       setProcessingId(null);
     }
@@ -103,8 +103,8 @@ const AdminApprovals = () => {
       setRejectDialogReq(null);
       setRejectNotes("");
       fetchRequests();
-    } catch (err: any) {
-      toast.error("Failed to reject request: " + err.message);
+    } catch (err: unknown) {
+      toast.error("Failed to reject request: " + (err instanceof Error ? err.message : "Unknown error"));
     } finally {
       setProcessingId(null);
     }

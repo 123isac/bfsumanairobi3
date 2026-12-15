@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      activity_logs: {
+        Row: {
+          action: string
+          created_at: string
+          details: Json | null
+          id: string
+          target_id: string | null
+          target_table: string | null
+          user_id: string | null
+          worker_id: string | null
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          details?: Json | null
+          id?: string
+          target_id?: string | null
+          target_table?: string | null
+          user_id?: string | null
+          worker_id?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          details?: Json | null
+          id?: string
+          target_id?: string | null
+          target_table?: string | null
+          user_id?: string | null
+          worker_id?: string | null
+        }
+        Relationships: []
+      }
       admin_access_logs: {
         Row: {
           accessed_at: string
@@ -38,6 +71,42 @@ export type Database = {
           id?: string
           record_id?: string | null
           table_name?: string
+        }
+        Relationships: []
+      }
+      approval_requests: {
+        Row: {
+          approved_by: string | null
+          created_at: string
+          id: string
+          notes: string | null
+          payload: Json | null
+          requested_by: string | null
+          resolved_at: string | null
+          status: string
+          type: string
+        }
+        Insert: {
+          approved_by?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          payload?: Json | null
+          requested_by?: string | null
+          resolved_at?: string | null
+          status?: string
+          type: string
+        }
+        Update: {
+          approved_by?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          payload?: Json | null
+          requested_by?: string | null
+          resolved_at?: string | null
+          status?: string
+          type?: string
         }
         Relationships: []
       }
@@ -283,6 +352,24 @@ export type Database = {
         }
         Relationships: []
       }
+      newsletter_subscribers: {
+        Row: {
+          created_at: string | null
+          email: string
+          id: string
+        }
+        Insert: {
+          created_at?: string | null
+          email: string
+          id?: string
+        }
+        Update: {
+          created_at?: string | null
+          email?: string
+          id?: string
+        }
+        Relationships: []
+      }
       page_visits: {
         Row: {
           id: string
@@ -304,6 +391,51 @@ export type Database = {
         }
         Relationships: []
       }
+      permissions: {
+        Row: {
+          key: string
+          label: string
+          module: string
+        }
+        Insert: {
+          key: string
+          label: string
+          module: string
+        }
+        Update: {
+          key?: string
+          label?: string
+          module?: string
+        }
+        Relationships: []
+      }
+      product_reviews: {
+        Row: {
+          comment: string | null
+          created_at: string | null
+          id: string
+          product_id: string
+          rating: number
+          user_id: string
+        }
+        Insert: {
+          comment?: string | null
+          created_at?: string | null
+          id?: string
+          product_id: string
+          rating: number
+          user_id: string
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string | null
+          id?: string
+          product_id?: string
+          rating?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           category_id: string | null
@@ -317,6 +449,9 @@ export type Database = {
           rating: number | null
           stock_quantity: number
           updated_at: string
+          benefits: string | null
+          compare_price: number | null
+          ingredients: string | null
           youtube_url: string | null
         }
         Insert: {
@@ -331,6 +466,9 @@ export type Database = {
           rating?: number | null
           stock_quantity?: number
           updated_at?: string
+          benefits?: string | null
+          compare_price?: number | null
+          ingredients?: string | null
           youtube_url?: string | null
         }
         Update: {
@@ -345,6 +483,9 @@ export type Database = {
           rating?: number | null
           stock_quantity?: number
           updated_at?: string
+          benefits?: string | null
+          compare_price?: number | null
+          ingredients?: string | null
           youtube_url?: string | null
         }
         Relationships: [
@@ -381,6 +522,21 @@ export type Database = {
           kenya_address?: Json | null
           phone?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      role_permissions: {
+        Row: {
+          permission_key: string
+          role: Database["public"]["Enums"]["app_role"]
+        }
+        Insert: {
+          permission_key: string
+          role: Database["public"]["Enums"]["app_role"]
+        }
+        Update: {
+          permission_key?: string
+          role?: Database["public"]["Enums"]["app_role"]
         }
         Relationships: []
       }
@@ -442,21 +598,21 @@ export type Database = {
         Row: {
           id: string
           key: string
-          value: any
+          value: Json
           description: string | null
           updated_at: string | null
         }
         Insert: {
           id?: string
           key: string
-          value: any
+          value: Json
           description?: string | null
           updated_at?: string | null
         }
         Update: {
           id?: string
           key?: string
-          value?: any
+          value?: Json
           description?: string | null
           updated_at?: string | null
         }
@@ -491,11 +647,94 @@ export type Database = {
           },
         ]
       }
+      workers: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          department: string | null
+          employee_id: string
+          full_name: string
+          id: string
+          position: string
+          role: Database["public"]["Enums"]["app_role"]
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          department?: string | null
+          employee_id: string
+          full_name: string
+          id?: string
+          position: string
+          role: Database["public"]["Enums"]["app_role"]
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          department?: string | null
+          employee_id?: string
+          full_name?: string
+          id?: string
+          position?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      admin_upsert_worker: {
+        Args: {
+          _department: string
+          _email: string
+          _employee_id: string
+          _full_name: string
+          _position: string
+          _role: Database["public"]["Enums"]["app_role"]
+        }
+        Returns: {
+          error?: string
+          isExistingUser?: boolean
+          message?: string
+          success: boolean
+        }
+      }
+      get_current_user_role: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      get_my_partner_profile: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_user_permissions: {
+        Args: { _user_id: string }
+        Returns: string[]
+      }
+      send_email_resend: {
+        Args: {
+          from_email?: string
+          html_body: string
+          subject: string
+          to_email: string
+        }
+        Returns: {
+          error?: string
+          request_id?: number
+          success: boolean
+        }
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -509,7 +748,14 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "customer"
+      app_role:
+        | "admin"
+        | "customer"
+        | "shop_manager"
+        | "warehouse"
+        | "logistics"
+        | "teller"
+        | "logistics_asst"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -637,7 +883,15 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "customer"],
+      app_role: [
+        "admin",
+        "customer",
+        "shop_manager",
+        "warehouse",
+        "logistics",
+        "teller",
+        "logistics_asst",
+      ],
     },
   },
 } as const

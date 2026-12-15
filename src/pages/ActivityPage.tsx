@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { usePermission } from "@/hooks/usePermission";
 import { useStaffAuth } from "@/contexts/StaffAuthContext";
@@ -14,19 +14,21 @@ interface LogEntry {
   action: string;
   target_table?: string;
   target_id?: string;
-  details?: any;
+  details?: unknown;
   created_at: string;
 }
 
 const ActivityPage = () => {
   const { role } = useStaffAuth();
-  const canViewAll = usePermission("view_activity_all") || role === "admin" || usePermission("view_activity_shop");
+  const hasViewAll = usePermission("view_activity_all");
+  const hasViewShop = usePermission("view_activity_shop");
+  const canViewAll = hasViewAll || hasViewShop || role === "admin";
 
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
 
-  const fetchLogs = async () => {
+  const fetchLogs = useCallback(async () => {
     setLoading(true);
     try {
       let query = supabase
@@ -45,16 +47,17 @@ const ActivityPage = () => {
       const { data, error } = await query;
       if (error) throw error;
       setLogs(data || []);
-    } catch (err: any) {
-      toast.error("Failed to load activity logs: " + err.message);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Unknown error";
+      toast.error("Failed to load activity logs: " + msg);
     } finally {
       setLoading(false);
     }
-  };
+  }, [canViewAll]);
 
   useEffect(() => {
     fetchLogs();
-  }, [canViewAll]);
+  }, [fetchLogs]);
 
   const filtered = logs.filter((l) =>
     l.action?.toLowerCase().includes(search.toLowerCase()) ||

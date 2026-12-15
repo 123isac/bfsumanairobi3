@@ -46,13 +46,15 @@ const PartnerDashboard = () => {
         const cleanEmail = (user.email || "").trim().toLowerCase();
 
         // 1. Try RPC get_my_partner_profile
-        let spaData: any = null;
+        let spaData: PartnerData | null = null;
         try {
-          const { data: rpcData } = await supabase.rpc("get_my_partner_profile" as any);
-          if (rpcData && typeof rpcData === "object" && (rpcData as any).id) {
-            spaData = rpcData;
+          const { data: rpcData } = await supabase.rpc("get_my_partner_profile");
+          if (rpcData && typeof rpcData === "object" && !Array.isArray(rpcData) && "id" in rpcData) {
+            spaData = rpcData as unknown as PartnerData;
           }
-        } catch {}
+        } catch {
+          // Fall back to direct lookup
+        }
 
         if (!spaData) {
           // 2. Direct lookup
@@ -85,7 +87,7 @@ const PartnerDashboard = () => {
             setOrders(orderData || []);
           }
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error("Partner sync failed", err);
         toast.error("Failed to load your partner data.");
       } finally {

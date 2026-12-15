@@ -29,7 +29,7 @@ const Index = () => {
     }
     setSubscribing(true);
     try {
-      const { error } = await (supabase as any)
+      const { error } = await supabase
         .from('newsletter_subscribers')
         .insert({ email: newsletterEmail.trim().toLowerCase() });
       if (error) {
@@ -298,7 +298,7 @@ const Index = () => {
       <section className="py-12 sm:py-16 md:py-24 bg-background">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10 sm:mb-14">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/8 border border-primary/15 text-primary text-xs font-semibold tracking-widest uppercase mb-5">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/15 text-primary text-xs font-semibold tracking-widest uppercase mb-5">
               <span className="w-1.5 h-1.5 rounded-full bg-primary" />
               What We Offer
             </div>
@@ -327,7 +327,7 @@ const Index = () => {
       </section>
 
       {/* Customer Favorites / Best Sellers */}
-      <section className="py-12 sm:py-16 md:py-24" style={{ background: "#FAF7F2" }}>
+      <section className="py-12 sm:py-16 md:py-24 bg-[#FAF7F2] dark:bg-muted/20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section header */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 sm:mb-14">
@@ -360,7 +360,7 @@ const Index = () => {
                   id={product.id}
                   name={product.name}
                   price={Number(product.price)}
-                  comparePrice={(product as any).compare_price ? Number((product as any).compare_price) : undefined}
+                  comparePrice={product.compare_price ? Number(product.compare_price) : undefined}
                   rating={Number(product.rating) || 5}
                   image={product.image_url || "/placeholder.svg"}
                   category={product.categories?.name || ""}

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 import { Settings, Save, AlertCircle, Mail, Send, CheckCircle2, ShieldCheck, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -10,8 +11,8 @@ import { sendTestEmail } from "@/utils/email";
 interface SettingItem {
   id: string;
   key: string;
-  value: any;
-  description: string;
+  value: Json;
+  description: string | null;
 }
 
 const AdminSettings = () => {
@@ -56,8 +57,8 @@ const AdminSettings = () => {
       }
 
       setSettings(currentSettings);
-    } catch (error: any) {
-      toast.error("Failed to load settings: " + error.message);
+    } catch (error: unknown) {
+      toast.error("Failed to load settings: " + (error instanceof Error ? error.message : "Unknown error"));
     } finally {
       setLoading(false);
     }
@@ -85,8 +86,8 @@ const AdminSettings = () => {
       if (error) throw error;
       toast.success(`${key} updated successfully`);
       fetchSettings();
-    } catch (error: any) {
-      toast.error("Failed to save setting: " + error.message);
+    } catch (error: unknown) {
+      toast.error("Failed to save setting: " + (error instanceof Error ? error.message : "Unknown error"));
     } finally {
       setSaving(null);
     }
@@ -96,7 +97,7 @@ const AdminSettings = () => {
     setSettings(prev => prev.map(s => s.id === id ? { ...s, value: newVal } : s));
   };
 
-  const getDisplayValue = (val: any) => {
+  const getDisplayValue = (val: Json) => {
     if (typeof val === 'string') return val;
     return JSON.stringify(val);
   };
@@ -120,8 +121,8 @@ const AdminSettings = () => {
       } else {
         toast.error(res.error || "Failed to dispatch test email");
       }
-    } catch (err: any) {
-      toast.error(err.message || "Failed to send test email");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to send test email");
     } finally {
       setSendingTest(false);
     }

@@ -47,8 +47,8 @@ const AdminCustomers = () => {
       }));
 
       setCustomers(merged);
-    } catch (error: any) {
-      toast.error("Failed to fetch customers: " + error.message);
+    } catch (error: unknown) {
+      toast.error("Failed to fetch customers: " + (error instanceof Error ? error.message : "Unknown error"));
     } finally {
       setLoading(false);
     }
@@ -85,9 +85,9 @@ const AdminCustomers = () => {
 
       toast.success("Customer profile deleted successfully.");
       fetchCustomers();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Delete user error:", error);
-      toast.error(`Error deleting customer: ${error.message || "Failed to complete deletion"}`);
+      toast.error(`Error deleting customer: ${error instanceof Error ? error.message : "Failed to complete deletion"}`);
     }
   };
 

@@ -13,7 +13,11 @@ export const PartnerRoute = ({ children }: { children: React.ReactNode }) => {
   const [partnerStatus, setPartnerStatus] = useState<"checking" | "approved" | "pending" | "none">("checking");
 
   useEffect(() => {
-    if (authLoading || !user) return;
+    if (authLoading) return;
+    if (!user) {
+      setPartnerStatus("none");
+      return;
+    }
 
     const checkPartnerStatus = async () => {
       try {
@@ -21,19 +25,22 @@ export const PartnerRoute = ({ children }: { children: React.ReactNode }) => {
 
         // 1. Try RPC get_my_partner_profile
         try {
-          const { data: rpcData } = await supabase.rpc("get_my_partner_profile" as any);
-          if (rpcData && typeof rpcData === "object" && (rpcData as any).id) {
-            const status = (rpcData as any).application_status;
-            const isActive = (rpcData as any).is_active;
-            if (status === "approved" || isActive) {
-              setPartnerStatus("approved");
-              return;
-            } else {
-              setPartnerStatus("pending");
-              return;
+          const { data: rpcData } = await supabase.rpc("get_my_partner_profile");
+          if (rpcData && typeof rpcData === "object" && !Array.isArray(rpcData) && "id" in rpcData) {
+            const partner = rpcData as { id?: string; application_status?: string; is_active?: boolean };
+            if (partner.id) {
+              if (partner.application_status === "approved" || partner.is_active) {
+                setPartnerStatus("approved");
+                return;
+              } else {
+                setPartnerStatus("pending");
+                return;
+              }
             }
           }
-        } catch {}
+        } catch {
+          // Fall back to direct table lookup
+        }
 
         // 2. Direct table lookup
         const { data, error } = await supabase

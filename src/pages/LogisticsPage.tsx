@@ -10,6 +10,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 
+interface LogisticsOrderItem {
+  quantity: number;
+  price: number;
+  product?: {
+    name?: string | null;
+  } | null;
+}
+
 interface Order {
   id: string;
   customer_name: string;
@@ -20,7 +28,7 @@ interface Order {
   total_amount: number;
   created_at: string;
   payment_status?: string;
-  order_items?: any[];
+  order_items?: LogisticsOrderItem[];
 }
 
 const LogisticsPage = () => {
@@ -53,8 +61,8 @@ const LogisticsPage = () => {
 
       if (error) throw error;
       setOrders(data || []);
-    } catch (err: any) {
-      toast.error("Failed to load delivery orders: " + err.message);
+    } catch (err: unknown) {
+      toast.error("Failed to load delivery orders: " + (err instanceof Error ? err.message : "Unknown error"));
     } finally {
       setLoading(false);
     }
@@ -88,8 +96,8 @@ const LogisticsPage = () => {
       toast.success(`Order status updated to ${newStatus}`);
       setSelectedOrder(null);
       fetchOrders();
-    } catch (err: any) {
-      toast.error("Failed to update status: " + err.message);
+    } catch (err: unknown) {
+      toast.error("Failed to update status: " + (err instanceof Error ? err.message : "Unknown error"));
     } finally {
       setUpdating(false);
     }

@@ -33,8 +33,8 @@ const AdminPromotions = () => {
 
       if (error) throw error;
       setPromos(data || []);
-    } catch (error: any) {
-      toast.error("Failed to load promo codes: " + error.message);
+    } catch (error: unknown) {
+      toast.error("Failed to load promo codes: " + (error instanceof Error ? error.message : "Unknown error"));
     } finally {
       setLoading(false);
     }
@@ -59,8 +59,8 @@ const AdminPromotions = () => {
       setNewCode("");
       setNewAmount("");
       fetchPromos();
-    } catch (error: any) {
-      toast.error("Error creating promo code: " + error.message);
+    } catch (error: unknown) {
+      toast.error("Error creating promo code: " + (error instanceof Error ? error.message : "Unknown error"));
     }
   };
 
@@ -74,8 +74,8 @@ const AdminPromotions = () => {
       if (error) throw error;
       toast.success(currentStatus ? "Promo code disabled" : "Promo code enabled");
       fetchPromos();
-    } catch (error: any) {
-      toast.error("Error updating promo code: " + error.message);
+    } catch (error: unknown) {
+      toast.error("Error updating promo code: " + (error instanceof Error ? error.message : "Unknown error"));
     }
   };
 

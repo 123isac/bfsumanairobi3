@@ -57,6 +57,36 @@ All colors MUST be HSL.
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     --transition-bounce: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
   }
+
+  .dark {
+    --background: 160 22% 7%;
+    --foreground: 30 20% 96%;
+
+    --card: 160 20% 10%;
+    --card-foreground: 30 20% 96%;
+
+    --popover: 160 20% 10%;
+    --popover-foreground: 30 20% 96%;
+
+    --primary: 160 65% 38%;
+    --primary-foreground: 0 0% 100%;
+
+    --accent: 43 100% 52%;
+    --accent-foreground: 160 30% 10%;
+
+    --secondary: 160 18% 15%;
+    --secondary-foreground: 30 20% 94%;
+
+    --muted: 160 16% 14%;
+    --muted-foreground: 160 12% 65%;
+
+    --destructive: 0 72% 52%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 160 16% 18%;
+    --input: 160 16% 20%;
+    --ring: 160 65% 42%;
+  }
 }
 
 @layer base {
@@ -203,6 +233,15 @@ All colors MUST be HSL.
 
   .animate-pulse-ring {
     animation: pulse-ring 2.5s ease-in-out infinite;
+  }
+
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
   }
 }
 

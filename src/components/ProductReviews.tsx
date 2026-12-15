@@ -57,14 +57,13 @@ const ProductReviews = ({ productId }: ProductReviewsProps) => {
     const { data: reviews = [], isLoading } = useQuery<Review[]>({
         queryKey: ["reviews", productId],
         queryFn: async () => {
-            // Cast supabase to any to bypass strict type checking for 'product_reviews'
-            const { data, error } = await (supabase as any)
+            const { data, error } = await supabase
                 .from("product_reviews")
                 .select("*, profiles(full_name)")
                 .eq("product_id", productId)
                 .order("created_at", { ascending: false });
             if (error) throw error;
-            return data as Review[];
+            return (data ?? []) as unknown as Review[];
         },
     });
 
@@ -73,8 +72,7 @@ const ProductReviews = ({ productId }: ProductReviewsProps) => {
     const submitMutation = useMutation({
         mutationFn: async () => {
             if (!user) throw new Error("Please sign in to leave a review");
-            // Cast supabase to any to bypass strict type checking for 'product_reviews'
-            const { error } = await (supabase as any).from("product_reviews").insert({
+            const { error } = await supabase.from("product_reviews").insert({
                 product_id: productId,
                 user_id: user.id,
                 rating,

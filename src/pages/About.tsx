@@ -52,7 +52,7 @@ const About = () => {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col pt-20">
+    <div className="min-h-screen flex flex-col">
       <SEOHead
         title="About Us"
         description="BF Suma is a science-led health product company established in the USA. Learn about our mission, patented technologies, GMP certification, and our presence across Kenya and Africa."

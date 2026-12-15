@@ -37,8 +37,8 @@ const HEALTH_GOALS = [
   { label: "Immune Boosters", category: "immune-boosters", Icon: ShieldCheck, color: "text-amber-600 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/40", desc: "Pure & Refined Micropowder, Ansobot, Reishi" },
   { label: "Bone & Joint Care", category: "bone-joint-care", Icon: Activity, color: "text-blue-600 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/40", desc: "Zaminocal, Glucosamine, ArthroXtra" },
   { label: "Digestive Health", category: "digestive-health", Icon: Leaf, color: "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/40", desc: "ConstiRelax, Probiotics, Detox Tea" },
-  { label: "Cardiovascular Care", category: "cardiovascular-health", Icon: HeartPulse, color: "text-rose-600 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/40", desc: "MicrO2 Cycle Tea, Purewell, CereBrain" },
-  { label: "Energy & Vitality", category: "energy-vitality", Icon: Zap, color: "text-yellow-600 bg-yellow-50 dark:bg-yellow-950/40 border border-yellow-200 dark:border-yellow-800/40", desc: "Cordyceps, Maca, Ginseng" },
+  { label: "Cardiovascular Care", category: "cardio-vascular-health", Icon: HeartPulse, color: "text-rose-600 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/40", desc: "MicrO2 Cycle Tea, Purewell, CereBrain" },
+  { label: "Energy & Vitality", category: "better-life", Icon: Zap, color: "text-yellow-600 bg-yellow-50 dark:bg-yellow-950/40 border border-yellow-200 dark:border-yellow-800/40", desc: "Xpower Coffee, Feminergy, Prostatrelax" },
 ];
 
 const FAQS = [
@@ -47,12 +47,21 @@ const FAQS = [
   { q: "How do I pay?", a: "We accept automated M-Pesa STK Push during checkout, manual Paybill, and card payments." },
 ];
 
+interface TrackedOrder {
+  id: string;
+  status: string;
+  total_amount: number;
+  created_at: string;
+  customer_name: string;
+  shipping_city: string;
+}
+
 export const WellnessAssistantModal = ({ open, onOpenChange }: WellnessAssistantModalProps) => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<"guide" | "track" | "faq">("guide");
   const [orderQuery, setOrderQuery] = useState("");
   const [searchingOrder, setSearchingOrder] = useState(false);
-  const [foundOrder, setFoundOrder] = useState<any>(null);
+  const [foundOrder, setFoundOrder] = useState<TrackedOrder | null>(null);
 
   const handleTrackOrder = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,14 +74,21 @@ export const WellnessAssistantModal = ({ open, onOpenChange }: WellnessAssistant
     setFoundOrder(null);
     try {
       const q = orderQuery.trim().replace(/^N3\s*\/\s*/i, "");
-      
-      const { data, error } = await supabase
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(q);
+
+      let query = supabase
         .from("orders")
         .select("id, status, total_amount, created_at, customer_name, shipping_city")
-        .or(`id.ilike.%${q}%,customer_phone.ilike.%${q}%`)
         .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
+        .limit(1);
+
+      if (isUuid) {
+        query = query.eq("id", q);
+      } else {
+        query = query.ilike("customer_phone", `%${q}%`);
+      }
+
+      const { data, error } = await query.maybeSingle();
 
       if (error) throw error;
 
@@ -81,8 +97,8 @@ export const WellnessAssistantModal = ({ open, onOpenChange }: WellnessAssistant
       } else {
         setFoundOrder(data);
       }
-    } catch (err: any) {
-      toast.error(err.message || "Failed to search order");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to search order");
     } finally {
       setSearchingOrder(false);
     }
@@ -102,7 +118,7 @@ export const WellnessAssistantModal = ({ open, onOpenChange }: WellnessAssistant
             {/* Support Specialist Avatar */}
             <div className="relative">
               <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white border border-white/30 shadow-inner">
-                <Headphones className="h-6 w-6 text-white animate-bounce-slight" />
+                <Headphones className="h-6 w-6 text-white" />
               </div>
               <span className="absolute -bottom-1 -right-1 flex h-3.5 w-3.5">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75"></span>
@@ -222,7 +238,7 @@ export const WellnessAssistantModal = ({ open, onOpenChange }: WellnessAssistant
                 <div className="relative flex-1">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
-                    placeholder="Enter Order ID (e.g. 5a9b...) or Phone Number"
+                    placeholder="Enter Phone Number or Full Order ID"
                     value={orderQuery}
                     onChange={(e) => setOrderQuery(e.target.value)}
                     className="pl-9 text-sm"

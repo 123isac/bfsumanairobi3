@@ -72,7 +72,7 @@ export const StaffLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <div className="min-h-screen bg-muted/20 flex flex-col md:flex-row">
       {/* Mobile Topbar */}
-      <div className="md:hidden flex items-center justify-between p-4 bg-white border-b border-border sticky top-0 z-20 shadow-sm">
+      <div className="md:hidden flex items-center justify-between p-4 bg-background border-b border-border sticky top-0 z-20 shadow-sm">
         <span className="font-display font-bold text-xl text-primary tracking-tight">
           BF Suma <span className="text-foreground">Staff</span>
         </span>

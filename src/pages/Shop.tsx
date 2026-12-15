@@ -49,7 +49,8 @@ const Shop = () => {
 
       if (selectedCategory) {
         const category = categories.find((c) => c.slug === selectedCategory);
-        if (category) query = query.eq("category_id", category.id);
+        if (!category) return [];
+        query = query.eq("category_id", category.id);
       }
 
       if (searchQuery) query = query.ilike("name", `%${searchQuery}%`);
@@ -72,7 +73,7 @@ const Shop = () => {
       if (error) throw error;
       return data;
     },
-    enabled: categories.length > 0,
+    enabled: !selectedCategory || categories.length > 0,
     staleTime: 1000 * 60 * 3, // 3 minutes cache
   });
 
@@ -207,6 +208,7 @@ const Shop = () => {
                       id={product.id}
                       name={product.name}
                       price={Number(product.price)}
+                      comparePrice={product.compare_price ? Number(product.compare_price) : undefined}
                       rating={Number(product.rating) || 5}
                       image={product.image_url || "/placeholder.svg"}
                       category={product.categories?.name || ""}

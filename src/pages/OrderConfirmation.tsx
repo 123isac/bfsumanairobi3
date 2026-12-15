@@ -148,8 +148,8 @@ const OrderConfirmation = () => {
         if (settings) {
           const pb = settings.find(s => s.key === "manual_paybill_number");
           const wa = settings.find(s => s.key === "support_whatsapp_number");
-          if (pb?.value) setPaybillNumber(pb.value);
-          if (wa?.value) setWhatsappNumber(wa.value);
+          if (pb?.value) setPaybillNumber(String(pb.value));
+          if (wa?.value) setWhatsappNumber(String(wa.value));
         }
       } catch (err) {
         console.error("Failed to fetch settings", err);
@@ -172,7 +172,7 @@ const OrderConfirmation = () => {
             },
             (payload) => {
               console.log('Realtime payment update received:', payload);
-              const updatedStatus = (payload.new as any).payment_status;
+              const updatedStatus = (payload.new as { payment_status?: string }).payment_status;
               
               if (updatedStatus !== 'pending') {
                 // If the status changed to paid, refresh the whole order once to ensure UI is in sync
@@ -287,7 +287,7 @@ const OrderConfirmation = () => {
       {/* Success Hero */}
       <section className="bg-gradient-to-br from-primary via-primary to-accent py-12 md:py-16">
         <div className="container mx-auto px-4 text-center">
-          <div className="inline-flex items-center justify-center w-20 h-20 md:w-24 md:h-24 bg-background/20 backdrop-blur-sm rounded-full mb-6 animate-bounce-gentle">
+          <div className="inline-flex items-center justify-center w-20 h-20 md:w-24 md:h-24 bg-background/20 backdrop-blur-sm rounded-full mb-6">
             <CheckCircle className="w-10 h-10 md:w-12 md:h-12 text-primary-foreground" />
           </div>
           <h1 className="font-display font-bold text-3xl md:text-5xl text-primary-foreground mb-3">
@@ -352,7 +352,7 @@ const OrderConfirmation = () => {
                       );
                     })}
                   </div>
-                  <div className="absolute top-4 md:top-5 left-0 right-0 h-0.5 bg-muted -z-0">
+                  <div className="absolute top-4 md:top-5 left-4 right-4 md:left-5 md:right-5 h-0.5 bg-muted z-0">
                     <div className={`h-full bg-primary transition-all ${order.status === 'pending' ? 'w-0' :
                         order.status === 'processing' ? 'w-1/3' :
                           order.status === 'shipped' ? 'w-2/3' : 'w-full'
@@ -451,8 +451,8 @@ const OrderConfirmation = () => {
                 {/* Payment Info */}
                 <div className="bg-card rounded-2xl p-6 shadow-soft border border-border">
                   <div className="flex items-center gap-3 mb-4">
-                    <div className="w-10 h-10 rounded-full bg-secondary/10 flex items-center justify-center">
-                      <CreditCard className="w-5 h-5 text-secondary" />
+                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                      <CreditCard className="w-5 h-5 text-primary" />
                     </div>
                     <h2 className="font-display font-bold text-lg text-foreground">Payment Info</h2>
                   </div>
@@ -464,10 +464,10 @@ const OrderConfirmation = () => {
                     </div>
                     <div className="flex justify-between items-center">
                       <span className="text-muted-foreground">Status</span>
-                      <span className={`font-medium px-2 py-0.5 rounded-full text-xs flex items-center gap-1 ${
+                        <span className={`font-medium px-2 py-0.5 rounded-full text-xs flex items-center gap-1 ${
                           order.payment_status === 'paid'
                             ? 'bg-primary/10 text-primary'
-                            : 'bg-warning/10 text-warning'
+                            : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
                         }`}>
                         {order.payment_status === 'paid' ? (
                           'Paid ✓'
@@ -480,7 +480,7 @@ const OrderConfirmation = () => {
                       </span>
                     </div>
                     {order.payment_status !== 'paid' && (
-                      <div className="mt-4 p-4 bg-warning/5 border border-warning/20 rounded-xl space-y-3">
+                      <div className="mt-4 p-4 bg-amber-500/5 border border-amber-500/20 rounded-xl space-y-3">
                         <p className="text-sm text-foreground font-medium mb-1">
                           {order.payment_method === 'mpesa' && isPolling ? 'Waiting for M-PESA confirmation...' : 'Payment Instructions'}
                         </p>
@@ -514,7 +514,7 @@ const OrderConfirmation = () => {
                         )}
 
                         {order.payment_method === 'mpesa' && (
-                          <div className="bg-white p-4 rounded-lg border border-border/50 text-sm space-y-3 mt-4">
+                          <div className="bg-background p-4 rounded-lg border border-border/50 text-sm space-y-3 mt-4">
                             <p className="font-semibold text-primary">Manual Paybill Backup</p>
                             <p className="text-muted-foreground text-xs">
                               If the prompt delays please follow the below paybill to make your payments and forward to the support group.

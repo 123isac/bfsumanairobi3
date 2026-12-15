@@ -9,6 +9,15 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { sendDeliveryStatusEmail } from "@/utils/email";
 
 
+interface AdminOrderItem {
+  quantity: number;
+  price: number;
+  products?: {
+    name?: string | null;
+    image_url?: string | null;
+  } | null;
+}
+
 // Define an interface matching the Supabase orders schema
 interface Order {
   id: string;
@@ -22,7 +31,7 @@ interface Order {
   created_at: string;
   shipping_address: string;
   shipping_city: string;
-  order_items?: any[];
+  order_items?: AdminOrderItem[];
 }
 
 const AdminOrders = () => {
@@ -50,8 +59,8 @@ const AdminOrders = () => {
 
       if (error) throw error;
       setOrders(data || []);
-    } catch (error: any) {
-      toast.error("Failed to load orders: " + error.message);
+    } catch (error: unknown) {
+      toast.error("Failed to load orders: " + (error instanceof Error ? error.message : "Unknown error"));
     } finally {
       setLoading(false);
     }
@@ -72,19 +81,19 @@ const AdminOrders = () => {
 
       // Dispatch Resend delivery status email to customer (non-blocking)
       const currentOrder = orders.find(o => o.id === orderId);
-      if (currentOrder && currentOrder.customer_email) {
+      if (currentOrder && currentOrder.customer_email && (newStatus === "processing" || newStatus === "shipped" || newStatus === "delivered" || newStatus === "cancelled")) {
         sendDeliveryStatusEmail({
           customerEmail: currentOrder.customer_email,
           customerName: currentOrder.customer_name,
           orderId: currentOrder.id,
-          status: newStatus as any,
+          status: newStatus,
         }).catch(err => console.warn("Delivery update email error:", err));
       }
 
       toast.success(`Order marked as ${newStatus}`);
       fetchOrders();
-    } catch (error: any) {
-      toast.error("Failed to update order: " + error.message);
+    } catch (error: unknown) {
+      toast.error("Failed to update order: " + (error instanceof Error ? error.message : "Unknown error"));
     }
   };
 
@@ -99,8 +108,8 @@ const AdminOrders = () => {
       if (error) throw error;
       toast.success(`Payment marked as ${newStatus}`);
       fetchOrders();
-    } catch (error: any) {
-      toast.error("Failed to update payment status: " + error.message);
+    } catch (error: unknown) {
+      toast.error("Failed to update payment status: " + (error instanceof Error ? error.message : "Unknown error"));
     }
   };
 
@@ -117,9 +126,9 @@ const AdminOrders = () => {
       } else {
         toast.error(data?.error || (error ? 'STK gateway returned non-2xx status code. Verify LIPANA_SECRET_KEY in Supabase secrets.' : 'Failed to trigger STK push'));
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      toast.error(err.message || 'Failed to retry M-PESA push');
+      toast.error(err instanceof Error ? err.message : 'Failed to retry M-PESA push');
     }
   };
 
@@ -263,7 +272,7 @@ const AdminOrders = () => {
               <div>
                 <h3 className="font-semibold mb-3">Items Ordered</h3>
                 <div className="space-y-3">
-                  {selectedOrder.order_items?.map((item: any, idx: number) => (
+                  {selectedOrder.order_items?.map((item: AdminOrderItem, idx: number) => (
                     <div key={idx} className="flex items-center gap-4 bg-secondary/30 rounded-lg p-3">
                       {item.products?.image_url ? (
                         <img

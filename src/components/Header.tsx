@@ -39,14 +39,16 @@ const Header = () => {
       .select("application_status, is_active")
       .ilike("email", user.email.trim())
       .maybeSingle()
-      .then(({ data }) => {
-        if (data && (data.application_status === "approved" || data.is_active)) {
-          setIsPartner(true);
-        } else {
-          setIsPartner(false);
-        }
-      })
-      .catch(() => setIsPartner(false));
+      .then(
+        ({ data }) => {
+          if (data && (data.application_status === "approved" || data.is_active)) {
+            setIsPartner(true);
+          } else {
+            setIsPartner(false);
+          }
+        },
+        () => setIsPartner(false)
+      );
   }, [user]);
 
   const isActive = (path: string) => location.pathname === path;

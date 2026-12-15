@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
+
+type AppRole = Database["public"]["Enums"]["app_role"];
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -13,12 +16,12 @@ import { sendWorkerInviteEmail } from "@/utils/email";
 
 interface Worker {
   id: string;
-  user_id: string;
+  user_id: string | null;
   employee_id: string;
   full_name: string;
   position: string;
   department: string | null;
-  role: string;
+  role: AppRole;
   status: string;
   created_at: string;
 }
@@ -45,7 +48,7 @@ const AdminWorkers = () => {
   const [employeeId, setEmployeeId] = useState("");
   const [position, setPosition] = useState("");
   const [department, setDepartment] = useState("Warehouse");
-  const [role, setRole] = useState("warehouse");
+  const [role, setRole] = useState<AppRole>("warehouse");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -60,8 +63,8 @@ const AdminWorkers = () => {
 
       if (error) throw error;
       setWorkers(data || []);
-    } catch (err: any) {
-      toast.error("Failed to load staff list: " + err.message);
+    } catch (err: unknown) {
+      toast.error("Failed to load staff list: " + (err instanceof Error ? err.message : "Unknown error"));
     } finally {
       setLoading(false);
     }
@@ -176,7 +179,7 @@ const AdminWorkers = () => {
         // Assign user role
         await supabase.from("user_roles").upsert({
           user_id: newUserId,
-          role: role as any,
+          role,
         }, { onConflict: 'user_id' });
 
         // Insert worker profile
@@ -186,7 +189,7 @@ const AdminWorkers = () => {
           full_name: cleanName,
           position: cleanPosition,
           department,
-          role: role as any,
+          role,
           status: "active",
         }, { onConflict: 'user_id' });
 
@@ -205,9 +208,9 @@ const AdminWorkers = () => {
 
 
       throw new Error(edgeData?.error || "Failed to configure worker account");
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Create worker error:", err);
-      toast.error(err.message || "Failed to create worker account");
+      toast.error(err instanceof Error ? err.message : "Failed to create worker account");
     } finally {
       setSubmitting(false);
     }
@@ -225,8 +228,8 @@ const AdminWorkers = () => {
       if (error) throw error;
       toast.success(`Account marked as ${newStatus}`);
       fetchWorkers();
-    } catch (err: any) {
-      toast.error("Failed to update status: " + err.message);
+    } catch (err: unknown) {
+      toast.error("Failed to update status: " + (err instanceof Error ? err.message : "Unknown error"));
     }
   };
 
@@ -241,23 +244,25 @@ const AdminWorkers = () => {
           full_name: editWorker.full_name,
           position: editWorker.position,
           department: editWorker.department,
-          role: editWorker.role as any,
+          role: editWorker.role,
         })
         .eq("id", editWorker.id);
 
       if (error) throw error;
 
       // Update user_roles table too
-      await supabase
-        .from("user_roles")
-        .update({ role: editWorker.role as any })
-        .eq("user_id", editWorker.user_id);
+      if (editWorker.user_id) {
+        await supabase
+          .from("user_roles")
+          .update({ role: editWorker.role })
+          .eq("user_id", editWorker.user_id);
+      }
 
       toast.success("Worker details updated");
       setEditWorker(null);
       fetchWorkers();
-    } catch (err: any) {
-      toast.error("Failed to update: " + err.message);
+    } catch (err: unknown) {
+      toast.error("Failed to update: " + (err instanceof Error ? err.message : "Unknown error"));
     }
   };
 
@@ -444,7 +449,7 @@ const AdminWorkers = () => {
 
             <div className="space-y-1.5">
               <Label>System Role * (Determines Default Permissions)</Label>
-              <Select value={role} onValueChange={setRole}>
+              <Select value={role} onValueChange={(v) => setRole(v as AppRole)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="shop_manager">Shop Manager (Supervises store & assistants)</SelectItem>
@@ -529,7 +534,7 @@ const AdminWorkers = () => {
                 <Label>Role</Label>
                 <Select
                   value={editWorker.role}
-                  onValueChange={(val) => setEditWorker({ ...editWorker, role: val })}
+                  onValueChange={(val) => setEditWorker({ ...editWorker, role: val as AppRole })}
                 >
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>

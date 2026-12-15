@@ -78,7 +78,7 @@ const Profile = () => {
       setPhone(profile?.phone || meta.phone || "");
       setShippingAddress(meta.shipping_address || meta.address || "");
       setShippingCity(meta.shipping_city || meta.city || "Nairobi");
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error loading profile:", err);
     } finally {
       setLoadingData(false);
@@ -135,9 +135,9 @@ const Profile = () => {
       if (authMetaError) throw authMetaError;
 
       toast.success("Profile updated successfully!");
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Profile update error:", err);
-      toast.error(err.message || "Failed to update profile");
+      toast.error(err instanceof Error ? err.message : "Failed to update profile");
     } finally {
       setSavingProfile(false);
     }
@@ -166,8 +166,8 @@ const Profile = () => {
       toast.success("Password changed successfully!");
       setNewPassword("");
       setConfirmPassword("");
-    } catch (err: any) {
-      toast.error(err.message || "Failed to update password");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to update password");
     } finally {
       setSavingPassword(false);
     }

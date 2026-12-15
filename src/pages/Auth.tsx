@@ -46,7 +46,7 @@ const Auth = () => {
       if (isAdmin) {
         navigate("/admin/dashboard");
       } else {
-        const from = (location.state as any)?.from?.pathname;
+        const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
         if (from) {
           navigate(from, { replace: true });
         } else {
@@ -56,14 +56,16 @@ const Auth = () => {
             .select("application_status, is_active")
             .ilike("email", (user.email || "").trim())
             .maybeSingle()
-            .then(({ data }) => {
-              if (data && (data.application_status === "approved" || data.is_active)) {
-                navigate("/partner/dashboard");
-              } else {
-                navigate("/");
-              }
-            })
-            .catch(() => navigate("/"));
+            .then(
+              ({ data }) => {
+                if (data && (data.application_status === "approved" || data.is_active)) {
+                  navigate("/partner/dashboard");
+                } else {
+                  navigate("/");
+                }
+              },
+              () => navigate("/")
+            );
         }
       }
     }

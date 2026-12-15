@@ -43,8 +43,8 @@ const TellerPage = () => {
 
       if (error) throw error;
       setOrders(data || []);
-    } catch (err: any) {
-      toast.error("Failed to load transactions: " + err.message);
+    } catch (err: unknown) {
+      toast.error("Failed to load transactions: " + (err instanceof Error ? err.message : "Unknown error"));
     } finally {
       setLoading(false);
     }
@@ -82,8 +82,8 @@ const TellerPage = () => {
       toast.success("Correction request submitted for Manager approval.");
       setCorrectionOrder(null);
       setCorrectionNotes("");
-    } catch (err: any) {
-      toast.error("Failed to submit request: " + err.message);
+    } catch (err: unknown) {
+      toast.error("Failed to submit request: " + (err instanceof Error ? err.message : "Unknown error"));
     } finally {
       setSubmittingCorrection(false);
     }

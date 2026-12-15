@@ -27,7 +27,7 @@ const getYouTubeVideoId = (url: string): string | null => {
 };
 
 // Robust bullet / list parser that strips tags, colons, and prefixes
-const parseListItems = (val: any): string[] => {
+const parseListItems = (val: unknown): string[] => {
   if (!val) return [];
   let rawList: string[] = [];
 
@@ -39,7 +39,9 @@ const parseListItems = (val: any): string[] => {
       try {
         const parsed = JSON.parse(trimmed);
         if (Array.isArray(parsed)) rawList = parsed.map(String);
-      } catch {}
+      } catch {
+        // Not valid JSON array, fall back to delimiter split
+      }
     }
     if (rawList.length === 0) {
       rawList = trimmed.split(/\r?\n|•/);
@@ -62,7 +64,7 @@ const parseListItems = (val: any): string[] => {
     }
 
     // Clean leading bullets, numbers, hyphens, ticks
-    content = content.replace(/^[-*•\d\.\s✓–—]+/, "").trim();
+    content = content.replace(/^[-*•\d.\s✓–—]+/, "").trim();
 
     if (content.length > 0) {
       // Capitalize first character
@@ -75,7 +77,7 @@ const parseListItems = (val: any): string[] => {
 };
 
 // Ingredient parser that splits comma-separated items into clean individual pills
-const parseIngredientItems = (val: any): string[] => {
+const parseIngredientItems = (val: unknown): string[] => {
   if (!val) return [];
   const list = parseListItems(val);
   const result: string[] = [];
@@ -85,7 +87,7 @@ const parseIngredientItems = (val: any): string[] => {
     if (item.includes(",")) {
       const subItems = item.split(",");
       for (const sub of subItems) {
-        let s = sub.trim().replace(/^[-*•\d\.\s✓–—]+/, "").trim();
+        let s = sub.trim().replace(/^[-*•\d.\s✓–—]+/, "").trim();
         if (s.includes(":")) {
           s = s.split(":").pop()?.trim() || "";
         }
@@ -114,6 +116,7 @@ const ProductDetail = () => {
   const { id } = useParams();
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
+  const [wishlisted, setWishlisted] = useState(false);
   const { addItem } = useCart();
 
   const { data: product, isLoading } = useQuery({
@@ -121,8 +124,8 @@ const ProductDetail = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("products")
-        .select("*, categories(name)")
-        .eq("id", id)
+        .select("*, categories(name, slug)")
+        .eq("id", id!)
         .single();
       if (error) throw error;
       return data;
@@ -153,12 +156,10 @@ const ProductDetail = () => {
   const { data: reviewCount = 0 } = useQuery({
     queryKey: ["review-count", id],
     queryFn: async () => {
-      // Cast supabase to any to bypass strict type checking for 'product_reviews'
-      // which is missing from the generated database.types.ts
-      const { count, error } = await (supabase as any)
+      const { count, error } = await supabase
         .from("product_reviews")
         .select("id", { count: "exact", head: true })
-        .eq("product_id", id);
+        .eq("product_id", id!);
       if (error) return 0;
       return count ?? 0;
     },
@@ -302,7 +303,10 @@ const ProductDetail = () => {
               {product.categories?.name && (
                 <>
                   <span>/</span>
-                  <Link to={`/shop?category=${product.categories.name.toLowerCase().replace(/ /g, '-')}`} className="hover:text-primary transition-colors">
+                  <Link
+                    to={`/shop?category=${product.categories.slug || product.categories.name.toLowerCase().replace(/ /g, '-')}`}
+                    className="hover:text-primary transition-colors"
+                  >
                     {product.categories.name}
                   </Link>
                 </>
@@ -313,7 +317,7 @@ const ProductDetail = () => {
           </div>
         </div>
 
-        <div className="container mx-auto px-4 lg:px-8 py-8 md:py-12 relative z-10">
+        <div className={`container mx-auto px-4 lg:px-8 py-8 md:py-12 relative z-10 ${stock > 0 ? "pb-24 lg:pb-12" : ""}`}>
           {/* ── Main Product Section ── */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 xl:gap-16 mb-14 md:mb-20">
 
@@ -453,7 +457,7 @@ const ProductDetail = () => {
                 <div className="flex gap-3">
                   <Button
                     size="lg"
-                    className={`flex-1 h-13 text-base font-bold rounded-full transition-all duration-300 ${added
+                    className={`flex-1 h-12 text-base font-bold rounded-full transition-all duration-300 ${added
                       ? "bg-emerald-600 hover:bg-emerald-600 text-white"
                       : "gradient-primary hover:shadow-luxury hover:scale-[1.01]"
                       }`}
@@ -463,8 +467,17 @@ const ProductDetail = () => {
                     <ShoppingCart className="mr-2 h-5 w-5" />
                     {added ? "Added to Cart ✓" : stock > 0 ? `Add to Cart • KSH ${(price * quantity).toLocaleString()}` : "Out of Stock"}
                   </Button>
-                  <Button size="lg" variant="outline" className="h-13 w-13 rounded-full shrink-0 border-border hover:border-red-300 hover:text-red-500 transition-colors">
-                    <Heart className="h-5 w-5" />
+                  <Button
+                    type="button"
+                    size="lg"
+                    variant="outline"
+                    aria-label={wishlisted ? "Remove from favorites" : "Save to favorites"}
+                    onClick={() => setWishlisted((prev) => !prev)}
+                    className={`h-12 w-12 p-0 rounded-full shrink-0 border-border transition-colors ${
+                      wishlisted ? "border-red-300 text-red-500 bg-red-50 dark:bg-red-950/30" : "hover:border-red-300 hover:text-red-500"
+                    }`}
+                  >
+                    <Heart className={`h-5 w-5 ${wishlisted ? "fill-red-500 text-red-500" : ""}`} />
                   </Button>
                 </div>
 
@@ -525,7 +538,7 @@ const ProductDetail = () => {
                   {benefitItems.length > 0 ? (
                     <ul className="space-y-2.5">
                       {benefitItems.map((benefit, i) => (
-                        <li key={i} className="flex items-start gap-3 rounded-xl hover:bg-primary/4 transition-colors px-2 py-1.5">
+                        <li key={i} className="flex items-start gap-3 rounded-xl hover:bg-primary/5 transition-colors px-2 py-1.5">
                           <span className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-emerald-500/15 flex items-center justify-center">
                             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                           </span>
@@ -549,7 +562,7 @@ const ProductDetail = () => {
                       {ingredientItems.map((ing, i) => (
                         <span
                           key={i}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-medium bg-primary/8 text-primary border border-primary/15 hover:bg-primary/14 transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-medium bg-primary/10 text-primary border border-primary/15 hover:bg-primary/15 transition-colors"
                         >
                           <Leaf className="h-3 w-3 shrink-0" />
                           {ing}

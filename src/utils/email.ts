@@ -4,7 +4,7 @@ export interface SendEmailOptions {
   type: "test_email" | "order_confirmation" | "delivery_update" | "contact_notification" | "partner_application" | "worker_invite" | "custom";
   to: string | string[];
   subject?: string;
-  data?: Record<string, any>;
+  data?: Record<string, unknown>;
   html?: string;
 }
 
@@ -19,7 +19,7 @@ const SITE_URL = typeof window !== "undefined" ? window.location.origin : "https
  * 2. Supabase Edge Function: 'send-email'
  * 3. Direct Resend API call (fallback)
  */
-export async function sendEmail(options: SendEmailOptions): Promise<{ success: boolean; error?: string; simulated?: boolean }> {
+export async function sendEmail(options: SendEmailOptions): Promise<{ success: boolean; message?: string; error?: string; simulated?: boolean }> {
   const { type, to, data = {} } = options;
   const toList = Array.isArray(to) ? to : [to];
 
@@ -51,10 +51,11 @@ export async function sendEmail(options: SendEmailOptions): Promise<{ success: b
         break;
       }
       case "order_confirmation": {
-        const orderNum = data.orderId ? data.orderId.substring(0, 8).toUpperCase() : "ORDER";
+        const orderIdStr = typeof data.orderId === "string" ? data.orderId : "";
+        const orderNum = orderIdStr ? orderIdStr.substring(0, 8).toUpperCase() : "ORDER";
         subject = `🛍️ Order Confirmed (N3/${orderNum}) — BF Suma Nairobi`;
-        const itemsList = Array.isArray(data.items) 
-          ? data.items.map((i: any) => `<tr><td style="padding: 8px 0; border-bottom: 1px solid #edf2f7;"><strong>${i.name}</strong> x ${i.quantity}</td><td align="right" style="padding: 8px 0; border-bottom: 1px solid #edf2f7; color: #135d3a; font-weight: bold;">KSh ${((i.price || 0) * (i.quantity || 1)).toLocaleString()}</td></tr>`).join("")
+        const itemsList = Array.isArray(data.items)
+          ? (data.items as Array<{ name?: string; quantity?: number; price?: number }>).map((i) => `<tr><td style="padding: 8px 0; border-bottom: 1px solid #edf2f7;"><strong>${i.name}</strong> x ${i.quantity}</td><td align="right" style="padding: 8px 0; border-bottom: 1px solid #edf2f7; color: #135d3a; font-weight: bold;">KSh ${((i.price || 0) * (i.quantity || 1)).toLocaleString()}</td></tr>`).join("")
           : "";
         html = `
           <div style="font-family: sans-serif; padding: 30px; max-width: 600px; margin: 0 auto; background: #fff; border: 1px solid #e1efe6; border-radius: 16px;">
@@ -81,12 +82,14 @@ export async function sendEmail(options: SendEmailOptions): Promise<{ success: b
         break;
       }
       case "delivery_update": {
-        const orderNum = data.orderId ? data.orderId.substring(0, 8).toUpperCase() : "";
-        subject = `🚚 Delivery Update: Order #N3/${orderNum} (${data.status?.toUpperCase()})`;
+        const orderIdStr = typeof data.orderId === "string" ? data.orderId : "";
+        const orderNum = orderIdStr ? orderIdStr.substring(0, 8).toUpperCase() : "";
+        const statusStr = typeof data.status === "string" ? data.status : "";
+        subject = `🚚 Delivery Update: Order #N3/${orderNum} (${statusStr.toUpperCase()})`;
         html = `
           <div style="font-family: sans-serif; padding: 24px; max-width: 600px; border: 1px solid #e1efe6; border-radius: 16px;">
-            <h2 style="color: #135d3a;">Delivery Status: ${data.status?.toUpperCase()}</h2>
-            <p>Hi ${data.customerName || "Customer"}, your order <strong>#N3/${orderNum}</strong> is now marked as <strong>${data.status}</strong>.</p>
+            <h2 style="color: #135d3a;">Delivery Status: ${statusStr.toUpperCase()}</h2>
+            <p>Hi ${data.customerName || "Customer"}, your order <strong>#N3/${orderNum}</strong> is now marked as <strong>${statusStr}</strong>.</p>
             <p><a href="${SITE_URL}/order-confirmation/${data.orderId}" style="background: #135d3a; color: #fff; padding: 10px 20px; border-radius: 20px; text-decoration: none; font-weight: bold; display: inline-block;">View Live Order Tracking</a></p>
           </div>
         `;
@@ -129,7 +132,7 @@ export async function sendEmail(options: SendEmailOptions): Promise<{ success: b
       from_email: DEFAULT_FROM,
     });
 
-    if (!rpcError && (rpcData as any)?.success) {
+    if (!rpcError && rpcData?.success) {
       return { success: true, message: "Email dispatched successfully via Supabase!" };
     }
   } catch {

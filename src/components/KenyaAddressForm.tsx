@@ -25,6 +25,7 @@ const KENYA_COUNTIES = [
     "Embu",
     "Garissa",
     "Kakamega",
+    "Kericho",
     "Kilifi",
     "Kirinyaga",
     "Kisii",

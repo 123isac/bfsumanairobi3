@@ -11,8 +11,8 @@ export const PartnerLayout = ({ children }: { children: React.ReactNode }) => {
     try {
       await signOut();
       toast.success("Logged out successfully");
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "Failed to log out");
     }
   };
 
@@ -21,7 +21,7 @@ export const PartnerLayout = ({ children }: { children: React.ReactNode }) => {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row">
+    <div className="min-h-screen bg-background flex flex-col md:flex-row">
       {/* Sidebar */}
       <aside className="w-full md:w-64 bg-[#0A1A2F] text-white flex flex-col shrink-0">
         <div className="p-6 border-b border-white/10 flex items-center gap-3">

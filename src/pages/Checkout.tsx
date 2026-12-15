@@ -50,8 +50,8 @@ const Checkout = () => {
           .eq("id", user.id)
           .maybeSingle();
         if (profile) {
-          setFullName(profile.full_name || "");
-          setPhone(profile.phone || "");
+          setFullName(profile.full_name || user.user_metadata?.full_name || "");
+          setPhone(profile.phone || user.user_metadata?.phone || "");
           
           if (profile.kenya_address) {
             try {
@@ -110,6 +110,9 @@ const Checkout = () => {
 
       if (error || !data) {
         setPromoError("Invalid or expired promo code");
+        setAppliedPromo(null);
+      } else if (data.expires_at && new Date(data.expires_at) < new Date()) {
+        setPromoError("This promo code has expired");
         setAppliedPromo(null);
       } else {
         setAppliedPromo({
@@ -230,11 +233,14 @@ const Checkout = () => {
       if (itemsError) throw itemsError;
 
       // ── Auto-Save address to profile (fire-and-forget — does NOT block STK push) ──
-      supabase.from("profiles").update({ 
-        kenya_address: kenyaAddress as any 
-      }).eq("id", user.id).then(() => {}).catch((profileSaveErr: unknown) => {
-        console.warn("Failed to auto-save address mapping to profile.", profileSaveErr);
-      });
+      supabase.from("profiles").update({
+        kenya_address: kenyaAddress as unknown as Record<string, string>
+      }).eq("id", user.id).then(
+        () => {},
+        (profileSaveErr: unknown) => {
+          console.warn("Failed to auto-save address mapping to profile.", profileSaveErr);
+        }
+      );
 
       // ── Dispatch Resend Order Confirmation Email (non-blocking) ──
       sendOrderConfirmationEmail({
